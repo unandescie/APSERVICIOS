@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABS · Diseño de una Actividad ApS por Carrera — UNANDES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1B2A6B;
+    --navy-dark:#121B4A;
+    --green:#7AB51D;
+    --green-dark:#5C8F14;
+    --aguayo-red:#A83A3A;
+    --aguayo-ocre:#C68A2E;
+    --violet:#7A5FB0;
+    --paper:#F6F3EC;
+    --paper-alt:#EFEADD;
+    --ink:#1B1B1E;
+    --ink-soft:#5A5B63;
+    --line:#DCD5C4;
+    --card:#FFFFFF;
+    --radius:14px;
+    --shadow:0 6px 24px rgba(27,42,107,0.08);
+  }
+  [data-theme="dark"]{
+    --paper:#12141C;
+    --paper-alt:#191C27;
+    --ink:#EDEBE3;
+    --ink-soft:#A6A6AE;
+    --line:#2B2E3B;
+    --card:#1B1E29;
+    --shadow:0 6px 24px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    transition:background .3s ease,color .3s ease;
+    padding-bottom:92px;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  header{
+    padding:18px 20px 14px;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  header .eyebrow{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:#C9D2F0;font-weight:600;
+  }
+  header h1{ font-size:21px;margin:4px 0 2px;font-weight:700;line-height:1.18; }
+  header .sub{font-size:13px;color:#B9C3EA;margin:0;}
+  .theme-toggle{
+    position:absolute;top:16px;right:16px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    color:#fff;border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer;
+    font-family:'Inter';
+  }
+
+  .timeline{
+    display:flex;height:14px;border-radius:8px;overflow:hidden;
+    margin-top:14px;border:1px solid rgba(255,255,255,.25);
+  }
+  .timeline .seg{position:relative;transition:filter .3s;}
+  .timeline .seg.p0{background:var(--aguayo-ocre);}
+  .timeline .seg.p1{background:var(--aguayo-red);}
+  .timeline .seg.p2{background:var(--green);}
+  .timeline .seg.p3{background:#5C7CE0;}
+  .timeline .seg.p4{background:#E0A8C8;}
+  .timeline .seg.p5{background:var(--violet);}
+  .timeline .seg.done{filter:brightness(.55);}
+  .timeline .seg.active::after{
+    content:'';position:absolute;inset:0;background:rgba(255,255,255,.35);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.15}50%{opacity:.55}}
+
+  .timer-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px;}
+  .timer-big{font-size:28px;font-weight:700;letter-spacing:.02em;}
+  .phase-label{font-size:12.5px;color:#C9D2F0;}
+  .timer-controls{display:flex;gap:8px;}
+  .timer-controls button{
+    border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;
+    border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter';
+  }
+  .timer-controls button:hover{background:rgba(255,255,255,.2);}
+
+  main{max-width:760px;margin:0 auto;padding:18px 16px 30px;}
+  .card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px;margin-bottom:16px;border:1px solid var(--line);
+  }
+  .phase-tag{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--navy);
+    background:var(--paper-alt);padding:4px 10px;border-radius:20px;margin-bottom:10px;
+  }
+  [data-theme="dark"] .phase-tag{color:#A9B7F0;}
+  h2.phase-title{font-size:19px;margin:0 0 6px;}
+  .phase-desc{font-size:14px;color:var(--ink-soft);line-height:1.55;margin:0 0 14px;}
+  .hint{
+    background:var(--paper-alt);border-left:3px solid var(--green);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5;
+  }
+
+  label.field-label{display:block;font-size:12.5px;font-weight:600;margin:14px 0 6px;color:var(--ink);}
+  input[type=text], textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-family:'Inter';font-size:14px;background:var(--paper);color:var(--ink);resize:vertical;
+  }
+  textarea{min-height:88px;line-height:1.5;}
+  input[type=text]:focus, textarea:focus{outline:2px solid var(--green);outline-offset:1px;}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .chip{
+    border:1px dashed var(--navy);background:none;color:var(--navy);border-radius:20px;
+    padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter';
+  }
+  [data-theme="dark"] .chip{color:#A9B7F0;border-color:#A9B7F0;}
+  .chip:hover{background:var(--paper-alt);}
+  .chip-label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+
+  .career-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:520px){.career-grid{grid-template-columns:1fr;}}
+  .career-card{
+    border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;
+    transition:border-color .2s,background .2s;position:relative;
+  }
+  .career-card input{position:absolute;opacity:0;}
+  .career-card .n-title{font-weight:700;font-size:13.5px;margin-bottom:3px;}
+  .career-card .n-desc{font-size:12px;color:var(--ink-soft);line-height:1.4;}
+  .career-card.selected{border-color:var(--green);background:rgba(122,181,29,.08);}
+
+  .summary-card{
+    background:linear-gradient(135deg,var(--navy),var(--navy-dark));color:#fff;border-radius:14px;padding:18px;
+  }
+  .summary-card h3{margin:0 0 4px;font-size:16px;}
+  .summary-card .s-career{font-size:12px;color:#C9D2F0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .summary-block{margin-bottom:12px;}
+  .summary-block .lbl{font-size:11px;color:#B9C3EA;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+  .summary-block .val{font-size:13.5px;line-height:1.5;white-space:pre-wrap;}
+  .pitch-timer{
+    margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .pitch-timer .pt-controls{display:flex;gap:6px;}
+  .pitch-timer button{
+    border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;
+    border-radius:8px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter';
+  }
+
+  nav.bottom{
+    position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 4px;box-shadow:0 -4px 16px rgba(0,0,0,.06);
+    z-index:20;
+  }
+  nav.bottom button{
+    background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--ink-soft);font-size:9.5px;font-family:'Inter';font-weight:600;cursor:pointer;padding:4px 4px;flex:1;
+  }
+  nav.bottom button .dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  nav.bottom button.active{color:var(--navy);}
+  [data-theme="dark"] nav.bottom button.active{color:#A9B7F0;}
+  nav.bottom button.active .dot{background:var(--green);}
+  nav.bottom button.done .dot{background:var(--aguayo-ocre);}
+
+  .footer-credit{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="theme-toggle" id="themeBtn">🌙 Oscuro</button>
+  <div class="eyebrow">Feria de las Metodologías Activas · Aprendizaje Basado en Servicio</div>
+  <h1>Diseñemos un ApS desde nuestra carrera</h1>
+  <p class="sub">Grupos de 4 · una carrera, una comunidad, un servicio — UNANDES</p>
+
+  <div class="timeline" id="timeline">
+    <div class="seg p0" style="flex:1" data-p="0"></div>
+    <div class="seg p1" style="flex:3" data-p="1"></div>
+    <div class="seg p2" style="flex:2" data-p="2"></div>
+    <div class="seg p3" style="flex:2" data-p="3"></div>
+    <div class="seg p4" style="flex:2" data-p="4"></div>
+    <div class="seg p5" style="flex:1.5" data-p="5"></div>
+  </div>
+
+  <div class="timer-row">
+    <div>
+      <div class="timer-big mono" id="timerDisplay">01:00</div>
+      <div class="phase-label" id="phaseLabel">Fase 1 de 6 · Equipo y carrera asignada</div>
+    </div>
+    <div class="timer-controls">
+      <button id="playPause">▶ Iniciar</button>
+      <button id="resetBtn">↺ Reiniciar fase</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- FASE 0 -->
+  <section class="card phase" data-phase="0">
+    <span class="phase-tag">Fase 1 · 30 s</span>
+    <h2 class="phase-title">Confirmen su equipo y su carrera</h2>
+    <p class="phase-desc">Son 4 integrantes. Cada grupo representa una carrera distinta y diseñará, desde esa mirada profesional, una actividad de Aprendizaje Basado en Servicio (ApS) para una comunidad boliviana real o verosímil.</p>
+
+    <label class="field-label">Nombres del equipo (4 integrantes)</label>
+    <input type="text" id="teamNames" placeholder="Ej. Ana, Luis, Rocío y Marco">
+
+    <label class="field-label">Carrera asignada al grupo</label>
+    <div class="career-grid" id="careerGrid">
+      <label class="career-card" data-career="Administración">
+        <input type="radio" name="career">
+        <div class="n-title">🏢 Grupo 1 · Administración</div>
+        <div class="n-desc">Diagnóstico organizacional, gestión y planificación para emprendimientos o instituciones comunitarias.</div>
+      </label>
+      <label class="career-card" data-career="Marketing">
+        <input type="radio" name="career">
+        <div class="n-title">📣 Grupo 2 · Marketing</div>
+        <div class="n-desc">Difusión, marca y comunicación para microempresas, ferias o campañas sociales.</div>
+      </label>
+      <label class="career-card" data-career="Derecho">
+        <input type="radio" name="career">
+        <div class="n-title">⚖️ Grupo 3 · Derecho</div>
+        <div class="n-desc">Orientación legal, formalización y defensa de derechos para personas o colectivos vulnerables.</div>
+      </label>
+      <label class="career-card" data-career="Psicología">
+        <input type="radio" name="career">
+        <div class="n-title">🧠 Grupo 4 · Psicología</div>
+        <div class="n-desc">Acompañamiento socioemocional, talleres y prevención en comunidades o instituciones educativas.</div>
+      </label>
+      <label class="career-card" data-career="Ingeniería">
+        <input type="radio" name="career">
+        <div class="n-title">🛠️ Grupo 5 · Ingeniería</div>
+        <div class="n-desc">Soluciones técnicas, infraestructura o mejora de procesos para un problema comunitario concreto.</div>
+      </label>
+    </div>
+  </section>
+
+  <!-- FASE 1 -->
+  <section class="card phase" data-phase="1" style="display:none">
+    <span class="phase-tag">Fase 2 · 3 min</span>
+    <h2 class="phase-title">1. ¿Qué necesidad tiene una comunidad?</h2>
+    <p class="phase-desc">Elijan —o inventen— una necesidad concreta y creíble que su carrera podría ayudar a atender. Sean específicos: quién la sufre y dónde.</p>
+    <div class="chip-label">Ejemplos rápidos (clic para agregar)</div>
+    <div class="chip-row" id="chips1">
+      <button class="chip" type="button">Emprendedores venden poco</button>
+      <button class="chip" type="button">Adultos mayores no usan tecnología</button>
+      <button class="chip" type="button">Niños con bajo rendimiento</button>
+      <button class="chip" type="button">Microempresas sin publicidad</button>
+    </div>
+    <label class="field-label">Necesidad identificada</label>
+    <textarea id="qNecesidad" placeholder="Ej. Las vendedoras del mercado de Villa Fátima no llevan registros de ingresos y gastos, por lo que no saben si ganan o pierden..."></textarea>
+  </section>
+
+  <!-- FASE 2 -->
+  <section class="card phase" data-phase="2" style="display:none">
+    <span class="phase-tag">Fase 3 · 2 min</span>
+    <h2 class="phase-title">2. ¿Qué contenidos de una materia podrían aplicarse?</h2>
+    <p class="phase-desc">Conecten la necesidad con contenidos concretos de su plan de estudios: ¿qué han aprendido que sirve exactamente para esto?</p>
+    <div class="chip-label">Ejemplos rápidos (clic para agregar)</div>
+    <div class="chip-row" id="chips2">
+      <button class="chip" type="button">Marketing Digital</button>
+      <button class="chip" type="button">Finanzas</button>
+      <button class="chip" type="button">Contabilidad</button>
+      <button class="chip" type="button">Diseño</button>
+      <button class="chip" type="button">Gestión</button>
+    </div>
+    <label class="field-label">Contenidos de la materia</label>
+    <textarea id="qContenidos" placeholder="Ej. Contabilidad básica, flujo de caja y costos, de la materia de Contabilidad General..."></textarea>
+  </section>
+
+  <!-- FASE 3 -->
+  <section class="card phase" data-phase="3" style="display:none">
+    <span class="phase-tag">Fase 4 · 2 min</span>
+    <h2 class="phase-title">3. ¿Qué servicio brindarían los estudiantes?</h2>
+    <p class="phase-desc">Definan la forma concreta que tomará el servicio: qué van a entregar o facilitar, a quién y en cuánto tiempo aproximado.</p>
+    <div class="chip-label">Ejemplos rápidos (clic para agregar)</div>
+    <div class="chip-row" id="chips3">
+      <button class="chip" type="button">Capacitación</button>
+      <button class="chip" type="button">Diagnóstico</button>
+      <button class="chip" type="button">Diseño</button>
+      <button class="chip" type="button">Asesoría</button>
+      <button class="chip" type="button">Campaña</button>
+      <button class="chip" type="button">Manual</button>
+    </div>
+    <label class="field-label">Servicio propuesto</label>
+    <textarea id="qServicio" placeholder="Ej. Taller de 3 sesiones + una plantilla simple de registro diario de ventas para 15 vendedoras del mercado..."></textarea>
+  </section>
+
+  <!-- FASE 4 -->
+  <section class="card phase" data-phase="4" style="display:none">
+    <span class="phase-tag">Fase 5 · 2 min</span>
+    <h2 class="phase-title">4. ¿Qué aprenderían los estudiantes?</h2>
+    <p class="phase-desc">Piensen en el aprendizaje propio, no solo en el servicio prestado: contenidos aplicados, habilidades blandas y algo sobre la realidad de la comunidad.</p>
+    <div class="hint">💡 Intenten cubrir tres planos: saber (contenidos), saber-hacer (habilidades) y saber-ser (ética, empatía, compromiso ciudadano).</div>
+    <label class="field-label">Aprendizajes esperados</label>
+    <textarea id="qAprendizajes" placeholder="Ej. Aplicar contabilidad básica en un caso real, desarrollar habilidades de comunicación con adultos, y comprender las barreras reales de la economía informal..."></textarea>
+  </section>
+
+  <!-- FASE 5 -->
+  <section class="card phase" data-phase="5" style="display:none">
+    <span class="phase-tag">Fase 6 · 1 min por grupo</span>
+    <h2 class="phase-title">Ficha síntesis y presentación</h2>
+    <p class="phase-desc">Usen esta ficha para presentar su propuesta ApS al resto de la mesa en 1 minuto.</p>
+
+    <div class="summary-card" id="summaryCard">
+      <div class="s-career" id="sumCareer">Carrera: —</div>
+      <h3 id="sumTeam">Equipo: —</h3>
+      <div class="summary-block">
+        <div class="lbl">1. Necesidad</div>
+        <div class="val" id="sumNecesidad">—</div>
+      </div>
+      <div class="summary-block">
+        <div class="lbl">2. Contenidos aplicados</div>
+        <div class="val" id="sumContenidos">—</div>
+      </div>
+      <div class="summary-block">
+        <div class="lbl">3. Servicio</div>
+        <div class="val" id="sumServicio">—</div>
+      </div>
+      <div class="summary-block">
+        <div class="lbl">4. Aprendizajes</div>
+        <div class="val" id="sumAprendizajes">—</div>
+      </div>
+      <div class="pitch-timer">
+        <span style="font-size:12px;color:#C9D2F0;">Cronómetro de exposición (1 min)</span>
+        <div class="pt-controls">
+          <span class="mono" id="pitchTime" style="font-size:20px;font-weight:700;margin-right:6px;">01:00</span>
+          <button id="pitchStart">▶</button>
+          <button id="pitchReset">↺</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-credit">UNANDES · Feria de las Metodologías Activas · Aprendizaje Basado en Servicio</p>
+</main>
+
+<nav class="bottom" id="bottomNav">
+  <button data-p="0"><span class="dot"></span>Equipo</button>
+  <button data-p="1"><span class="dot"></span>Necesidad</button>
+  <button data-p="2"><span class="dot"></span>Contenidos</button>
+  <button data-p="3"><span class="dot"></span>Servicio</button>
+  <button data-p="4"><span class="dot"></span>Aprendizajes</button>
+  <button data-p="5"><span class="dot"></span>Síntesis</button>
+</nav>
+
+<script>
+const DURATIONS = [30, 180, 120, 120, 120, 90]; // seconds per phase
+const PHASE_LABELS = [
+  "Fase 1 de 6 · Equipo y carrera asignada",
+  "Fase 2 de 6 · Necesidad de la comunidad",
+  "Fase 3 de 6 · Contenidos que aplicarían",
+  "Fase 4 de 6 · Servicio que brindarían",
+  "Fase 5 de 6 · Aprendizajes esperados",
+  "Fase 6 de 6 · Ficha síntesis y presentación"
+];
+
+let currentPhase = 0;
+let timeLeft = DURATIONS[0];
+let running = false;
+let intervalId = null;
+
+const timerDisplay = document.getElementById('timerDisplay');
+const phaseLabel = document.getElementById('phaseLabel');
+const playPauseBtn = document.getElementById('playPause');
+const resetBtn = document.getElementById('resetBtn');
+const bottomNav = document.getElementById('bottomNav');
+const phases = document.querySelectorAll('.phase');
+
+function fmt(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return m+':'+sec;
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    o.start();
+    o.stop(ctx.currentTime + 0.25);
+  }catch(e){}
+}
+
+function renderTimeline(){
+  document.querySelectorAll('#timeline .seg').forEach(seg=>{
+    const p = parseInt(seg.dataset.p);
+    seg.classList.toggle('done', p < currentPhase);
+    seg.classList.toggle('active', p === currentPhase && running);
+  });
+}
+
+function renderNav(){
+  bottomNav.querySelectorAll('button').forEach(btn=>{
+    const p = parseInt(btn.dataset.p);
+    btn.classList.toggle('active', p===currentPhase);
+    btn.classList.toggle('done', p<currentPhase);
+  });
+}
+
+function goToPhase(p){
+  currentPhase = p;
+  timeLeft = DURATIONS[p];
+  clearInterval(intervalId);
+  phases.forEach(sec=> sec.style.display = (parseInt(sec.dataset.phase)===p) ? 'block' : 'none');
+  timerDisplay.textContent = fmt(timeLeft);
+  phaseLabel.textContent = PHASE_LABELS[p];
+  renderNav();
+  if(p===5){ updateSummary(); resetPitchTimer(); }
+  // el cronómetro arranca solo al entrar a la fase
+  running = true;
+  playPauseBtn.textContent = '⏸ Pausar';
+  intervalId = setInterval(tick, 1000);
+  renderTimeline();
+}
+
+function tick(){
+  if(timeLeft>0){
+    timeLeft--;
+    timerDisplay.textContent = fmt(timeLeft);
+    if(timeLeft===0){
+      beep();
+      running=false;
+      playPauseBtn.textContent = '▶ Iniciar';
+      clearInterval(intervalId);
+      onPhaseTimeUp();
+    }
+  }
+  renderTimeline();
+}
+
+function onPhaseTimeUp(){
+  timerDisplay.textContent = '¡Tiempo!';
+  timerDisplay.style.color = '#FFD166';
+  if(currentPhase < 5){
+    phaseLabel.textContent = 'Pasando a la siguiente fase…';
+    setTimeout(()=>{
+      timerDisplay.style.color = '';
+      goToPhase(currentPhase + 1);
+    }, 1400);
+  } else {
+    phaseLabel.textContent = 'Actividad completa · listos para presentar';
+    setTimeout(()=>{ timerDisplay.style.color = ''; timerDisplay.textContent = fmt(timeLeft); }, 1400);
+  }
+}
+
+playPauseBtn.addEventListener('click', ()=>{
+  running = !running;
+  playPauseBtn.textContent = running ? '⏸ Pausar' : '▶ Iniciar';
+  if(running){
+    intervalId = setInterval(tick, 1000);
+  } else {
+    clearInterval(intervalId);
+  }
+  renderTimeline();
+});
+
+resetBtn.addEventListener('click', ()=>{
+  timeLeft = DURATIONS[currentPhase];
+  timerDisplay.textContent = fmt(timeLeft);
+  running=false;
+  playPauseBtn.textContent='▶ Iniciar';
+  clearInterval(intervalId);
+  renderTimeline();
+});
+
+bottomNav.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  goToPhase(parseInt(btn.dataset.p));
+});
+
+// Career selection
+document.querySelectorAll('.career-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    document.querySelectorAll('.career-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input').checked = true;
+  });
+});
+
+// Chip helpers: clicking a chip appends its text into the related textarea
+function wireChips(rowId, textareaId){
+  document.getElementById(rowId).querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const ta = document.getElementById(textareaId);
+      const val = ta.value.trim();
+      ta.value = val ? (val + '; ' + chip.textContent) : chip.textContent;
+      ta.focus();
+    });
+  });
+}
+wireChips('chips1','qNecesidad');
+wireChips('chips2','qContenidos');
+wireChips('chips3','qServicio');
+
+function updateSummary(){
+  const selectedCareer = document.querySelector('.career-card.selected');
+  document.getElementById('sumCareer').textContent = 'Carrera: ' + (selectedCareer ? selectedCareer.dataset.career : '—');
+  document.getElementById('sumTeam').textContent = 'Equipo: ' + (document.getElementById('teamNames').value || '—');
+  document.getElementById('sumNecesidad').textContent = document.getElementById('qNecesidad').value || '—';
+  document.getElementById('sumContenidos').textContent = document.getElementById('qContenidos').value || '—';
+  document.getElementById('sumServicio').textContent = document.getElementById('qServicio').value || '—';
+  document.getElementById('sumAprendizajes').textContent = document.getElementById('qAprendizajes').value || '—';
+}
+
+// Presentation pitch mini-timer (1:00), independent, resettable per group
+let pitchLeft = 60;
+let pitchRunning = false;
+let pitchInterval = null;
+const pitchTimeEl = document.getElementById('pitchTime');
+const pitchStartBtn = document.getElementById('pitchStart');
+const pitchResetBtn = document.getElementById('pitchReset');
+
+function resetPitchTimer(){
+  clearInterval(pitchInterval);
+  pitchRunning = false;
+  pitchLeft = 60;
+  pitchTimeEl.textContent = fmt(pitchLeft);
+  pitchStartBtn.textContent = '▶';
+}
+function pitchTick(){
+  if(pitchLeft>0){
+    pitchLeft--;
+    pitchTimeEl.textContent = fmt(pitchLeft);
+    if(pitchLeft===0){ beep(); clearInterval(pitchInterval); pitchRunning=false; pitchStartBtn.textContent='▶'; }
+  }
+}
+pitchStartBtn.addEventListener('click', ()=>{
+  pitchRunning = !pitchRunning;
+  pitchStartBtn.textContent = pitchRunning ? '⏸' : '▶';
+  if(pitchRunning){ pitchInterval = setInterval(pitchTick, 1000); } else { clearInterval(pitchInterval); }
+});
+pitchResetBtn.addEventListener('click', resetPitchTimer);
+
+// Theme toggle
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const isDark = document.body.getAttribute('data-theme')==='dark';
+  document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeBtn.textContent = isDark ? '🌙 Oscuro' : '☀️ Claro';
+});
+
+// init
+goToPhase(0);
+</script>
+
+</body>
+</html>
